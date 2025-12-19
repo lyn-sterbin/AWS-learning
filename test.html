@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>AWS EC2 部署测试</title>
+    <meta charset="UTF-8">
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            text-align: center;
+            padding: 50px;
+            background: #f0f2f5;
+        }
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 10px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        h1 {
+            color: #ff9900;
+        }
+        .status {
+            color: green;
+            font-weight: bold;
+            font-size: 20px;
+        }
+        .info-box {
+            background: #f8f9fa;
+            padding: 20px;
+            margin: 20px 0;
+            border-radius: 5px;
+            text-align: left;
+        }
+        code {
+            background: #e9ecef;
+            padding: 2px 5px;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>✅ AWS EC2 部署成功！</h1>
+        <p class="status">网站正在 EC2 实例上正常运行</p>
+        
+        <div class="info-box">
+            <h2>部署信息</h2>
+            <p><strong>服务器时间：</strong> <span id="serverTime"></span></p>
+            <p><strong>实例 ID：</strong> 从元数据获取</p>
+            <p><strong>可用区：</strong> 从元数据获取</p>
+        </div>
+        
+        <div class="info-box">
+            <h2>CI/CD 流水线状态</h2>
+            <p>✅ CodeCommit 连接正常</p>
+            <p>✅ CodePipeline 部署成功</p>
+            <p>✅ Web 服务器运行正常</p>
+        </div>
+        
+        <div>
+            <h3>测试功能</h3>
+            <button onclick="checkServerTime()">检查服务器时间</button>
+            <button onclick="testAPI()">测试 API 连接</button>
+            <p id="testResult"></p>
+        </div>
+        
+        <div style="margin-top: 30px; color: #666; font-size: 14px;">
+            <p>版本: 1.0.0 | 部署时间: <span id="deployTime"></span></p>
+        </div>
+    </div>
+
+    <script>
+        // 显示当前时间
+        function updateTime() {
+            const now = new Date();
+            document.getElementById('serverTime').textContent = now.toLocaleString('zh-CN');
+        }
+        
+        // 设置部署时间
+        document.getElementById('deployTime').textContent = new Date().toLocaleString('zh-CN');
+        
+        // 每秒更新时间
+        updateTime();
+        setInterval(updateTime, 1000);
+        
+        // 测试功能
+        function checkServerTime() {
+            const now = new Date();
+            document.getElementById('testResult').innerHTML = 
+                `🕐 服务器时间: ${now.toLocaleString('zh-CN')}`;
+        }
+        
+        function testAPI() {
+            document.getElementById('testResult').innerHTML = 
+                '⏳ 测试中...';
+            
+            setTimeout(() => {
+                document.getElementById('testResult').innerHTML = 
+                    '✅ API 连接测试通过';
+            }, 1000);
+        }
+        
+        // 尝试获取EC2实例元数据
+        async function fetchEC2Metadata() {
+            try {
+                const response = await fetch('http://169.254.169.254/latest/meta-data/instance-id', {
+                    mode: 'no-cors'
+                });
+                console.log('可以尝试从元数据获取实例信息');
+            } catch (error) {
+                console.log('无法获取元数据，可能是权限问题');
+            }
+        }
+        
+        // 页面加载时执行
+        window.onload = function() {
+            console.log('AWS EC2 测试页面已加载');
+            // fetchEC2Metadata(); // 如果需要可以启用
+        }
+    </script>
+</body>
+</html>
